@@ -1,0 +1,16 @@
+# Web Framework
+flask
+flask-cors
+
+# AI / LLM
+langchain
+langchain-core
+langchain-groq
+
+# Firebase
+firebase-admin
+pyrebase4
+
+# Environment & HTTP
+python-dotenv
+requests

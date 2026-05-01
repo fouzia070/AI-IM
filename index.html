@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Islamic Mentor</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cinzel:wght@400;600;700&family=Lato:wght@300;400;700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+  :root {
+    --bg-dark:     #0a1628;
+    --bg-mid:      #0d2137;
+    --bg-green:    #1a3a2a;
+    --gold:        #c9a84c;
+    --gold-light:  #e8d5a3;
+    --green-muted: #8ba888;
+    --green-dark:  #2d6a4f;
+    --accent-blue: #1a2744;
+    --border:      1px solid #c9a84c;
+    --radius-lg:   18px;
+    --radius-md:   12px;
+    --radius-pill: 30px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Lato', sans-serif; background: var(--bg-dark); color: var(--gold-light); min-height: 100vh; overflow-x: hidden; }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-dark); }
+  ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 10px; }
+
+  /* ── MODAL OVERLAY ── */
+  #auth-modal { display: none; position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); align-items: center; justify-content: center; padding: 20px; animation: fadeIn 0.2s ease; }
+  #auth-modal.open { display: flex; }
+  .auth-card { width: 100%; max-width: 460px; background: linear-gradient(145deg, #0d2137ee, #1a3a2aee); border: var(--border); border-radius: var(--radius-lg); padding: 40px 36px; backdrop-filter: blur(10px); box-shadow: 0 0 60px rgba(201,168,76,0.2), 0 20px 60px rgba(0,0,0,0.6); animation: fadeSlideUp 0.3s ease; position: relative; }
+  .modal-close-btn { position: absolute; top: 14px; right: 18px; background: none; border: none; color: var(--green-muted); font-size: 22px; cursor: pointer; line-height: 1; transition: color 0.2s; }
+  .modal-close-btn:hover { color: var(--gold); }
+  @keyframes fadeSlideUp { from { opacity:0; transform: translateY(20px); } to { opacity:1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+  .auth-header { text-align: center; margin-bottom: 24px; }
+  .auth-header .mosque-icon { font-size: 48px; display: block; margin-bottom: 6px; }
+  .auth-header h2 { font-family: 'Cinzel', serif; color: var(--gold); font-size: 22px; letter-spacing: 1px; margin-bottom: 4px; }
+  .auth-header .subtitle { color: var(--green-muted); font-size: 13px; }
+  .auth-divider { border: none; border-top: 1px solid var(--gold); margin: 18px 0; opacity: 0.4; }
+  .tab-switcher { display: flex; gap: 4px; background: rgba(0,0,0,0.3); border-radius: var(--radius-pill); padding: 4px; margin-bottom: 24px; }
+  .tab-btn { flex: 1; padding: 10px; border: none; border-radius: var(--radius-pill); background: transparent; color: var(--green-muted); font-family: 'Lato', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.3s; }
+  .tab-btn.active { background: linear-gradient(135deg, #1a6b3c, #c9a84c); color: white; box-shadow: 0 2px 12px rgba(201,168,76,0.3); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .tab-panel h3 { font-family: 'Cinzel', serif; color: var(--gold); font-size: 17px; margin-bottom: 4px; }
+  .tab-panel .tab-desc { color: var(--green-muted); font-size: 13px; margin-bottom: 18px; }
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; color: var(--gold-light); font-size: 13px; margin-bottom: 6px; font-weight: 700; }
+  .form-group input { width: 100%; background: var(--accent-blue); border: 1px solid var(--gold); border-radius: var(--radius-md); padding: 11px 14px; color: var(--gold-light); font-family: 'Lato', sans-serif; font-size: 14px; transition: border-color 0.3s, box-shadow 0.3s; outline: none; }
+  .form-group input:focus { border-color: #e8d5a3; box-shadow: 0 0 0 3px rgba(201,168,76,0.15); }
+  .form-group input::placeholder { color: #506070; }
+  .btn-primary { width: 100%; padding: 12px; background: linear-gradient(135deg, #1a6b3c, #c9a84c); border: none; border-radius: var(--radius-md); color: white; font-family: 'Lato', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 6px; transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s; letter-spacing: 0.5px; }
+  .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(201,168,76,0.3); }
+  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+  .auth-footer { text-align: center; margin-top: 16px; color: #444d5a; font-size: 12px; line-height: 1.8; }
+  .error-msg { background: rgba(200,50,50,0.15); border: 1px solid rgba(200,50,50,0.4); color: #ff8080; padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 10px; display: none; }
+  .error-msg.show { display: block; }
+  .success-msg { background: rgba(26,107,60,0.2); border: 1px solid rgba(201,168,76,0.4); color: var(--gold); padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 10px; display: none; }
+  .success-msg.show { display: block; }
+
+  /* ── CHAT PAGE ── */
+  #chat-page { display: flex; height: 100vh; flex-direction: row; }
+
+  /* ── SIDEBAR ── */
+  .sidebar { width: 280px; min-width: 280px; background: linear-gradient(180deg, #0b1d30 0%, #0a1a28 100%); border-right: 2px solid var(--gold); display: flex; flex-direction: column; overflow: hidden; }
+  .sidebar-top { padding: 16px 14px 10px 14px; border-bottom: 1px solid rgba(201,168,76,0.15); flex-shrink: 0; }
+
+  /* Sidebar brand with mosque icon */
+  .sidebar-brand { font-family: 'Cinzel', serif; color: var(--gold); font-size: 14px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .sidebar-brand-icon { width: 28px; height: 28px; }
+
+  .new-chat-btn { width: 100%; padding: 10px 14px; background: linear-gradient(135deg, #1a6b3c, #c9a84c); border: none; border-radius: var(--radius-md); color: white; font-family: 'Lato', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: opacity 0.2s, transform 0.2s; margin-bottom: 10px; }
+  .new-chat-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  /* User card */
+  .user-card { background: rgba(201,168,76,0.06); border: 1px solid rgba(201,168,76,0.2); border-radius: var(--radius-md); padding: 10px 12px; display: flex; align-items: center; gap: 10px; }
+  .user-card .avatar { font-size: 20px; flex-shrink: 0; }
+  .user-card .user-info { overflow: hidden; flex: 1; }
+  .user-card .uname { color: var(--gold); font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user-card .uemail { color: var(--green-muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Guest banner */
+  .guest-banner { background: rgba(201,168,76,0.06); border: 1px solid rgba(201,168,76,0.2); border-radius: var(--radius-md); padding: 10px 12px; }
+  .guest-banner .gb-label { color: var(--green-muted); font-size: 11px; margin-bottom: 8px; text-align: center; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .gb-label-icon { font-size: 14px; }
+  .guest-banner .gb-btns { display: flex; gap: 6px; }
+  .gb-btn { flex: 1; padding: 8px 6px; border: 1px solid var(--gold); border-radius: var(--radius-md); background: transparent; color: var(--gold); font-family: 'Lato', sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; transition: background 0.2s, transform 0.1s; text-align: center; display: flex; align-items: center; justify-content: center; gap: 5px; }
+  .gb-btn:hover { background: rgba(201,168,76,0.15); transform: translateY(-1px); }
+  .gb-btn.register { background: linear-gradient(135deg, #1a6b3c, #c9a84c); color: white; border-color: transparent; }
+  .gb-btn.register:hover { opacity: 0.9; }
+
+  /* Sidebar history */
+  .sidebar-history { flex: 1; overflow-y: auto; padding: 8px; }
+  .history-section-label { color: #4a6070; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; padding: 10px 6px 4px 6px; }
+  .chat-history-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: 8px; cursor: pointer; margin-bottom: 2px; transition: background 0.2s; border-left: 3px solid transparent; }
+  .chat-history-item:hover { background: rgba(201,168,76,0.08); }
+  .chat-history-item.active { background: rgba(201,168,76,0.13); border-left-color: var(--gold); }
+  .chat-history-item .chat-title { color: var(--gold-light); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; line-height: 1.4; display: flex; align-items: center; gap: 6px; }
+  .chat-history-item.active .chat-title { color: var(--gold); }
+  .chat-history-item .delete-btn { display: none; background: none; border: none; color: #c0392b; font-size: 13px; cursor: pointer; padding: 2px 4px; border-radius: 4px; flex-shrink: 0; margin-left: 4px; }
+  .chat-history-item:hover .delete-btn { display: block; }
+  .chat-history-item .delete-btn:hover { background: rgba(192,57,43,0.2); }
+  .no-history-msg { color: #3a5060; font-size: 12px; text-align: center; padding: 24px 10px; line-height: 1.8; }
+
+  /* Sidebar bottom */
+  .sidebar-bottom { padding: 10px 12px 14px 12px; border-top: 1px solid rgba(201,168,76,0.15); flex-shrink: 0; }
+  .sidebar-bottom .bismillah { font-family: 'Amiri', serif; color: var(--gold); font-size: 15px; text-align: center; direction: rtl; margin-bottom: 10px; opacity: 0.8; letter-spacing: 0.5px; }
+  .sidebar-btn { width: 100%; padding: 9px 12px; border: 1px solid rgba(201,168,76,0.3); border-radius: var(--radius-md); background: transparent; color: var(--gold-light); font-family: 'Lato', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; margin-bottom: 6px; transition: background 0.2s; text-align: left; display: flex; align-items: center; gap: 8px; }
+  .sidebar-btn:hover { background: rgba(201,168,76,0.1); }
+  .sidebar-btn.danger { border-color: rgba(192,57,43,0.4); color: #e07070; background: rgba(80,20,20,0.2); }
+  .sidebar-btn.danger:hover { background: rgba(192,57,43,0.25); }
+  .sidebar-warning { color: #3a4a5a; font-size: 10px; text-align: center; margin-top: 6px; line-height: 1.5; }
+
+  /* ── MAIN AREA ── */
+  .main-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* Chat header with mosque icon */
+  .chat-header { text-align: center; padding: 20px 20px 0 20px; background: radial-gradient(ellipse at 50% 0%, rgba(26,58,42,0.3) 0%, transparent 60%), var(--bg-dark); flex-shrink: 0; }
+  .chat-header-brand { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 4px; }
+  .header-mosque-svg { width: 44px; height: 44px; flex-shrink: 0; }
+  .chat-header h1 { font-family: 'Cinzel', serif; color: var(--gold); font-size: 34px; letter-spacing: 1px; }
+  .chat-header .arabic-title { font-family: 'Amiri', serif; color: var(--gold); font-size: 22px; direction: rtl; margin: 2px 0; }
+  .chat-header .chat-subtitle { color: var(--green-muted); font-size: 13px; margin-bottom: 10px; }
+  .header-divider { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 0; }
+  .header-divider hr { flex: 1; border: none; border-top: 1px solid var(--gold); opacity: 0.4; }
+  .header-ornament { color: var(--gold); font-size: 16px; opacity: 0.7; }
+  .mobile-header-row { display: flex; align-items: center; justify-content: flex-start; gap: 10px; margin-bottom: 6px; }
+
+  /* Messages */
+  .messages-container { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+
+  /* ══════════════════════════════════════
+     WELCOME CARD — matches screenshot exactly
+     ══════════════════════════════════════ */
+  .welcome-card {
+    background: linear-gradient(145deg, #0f2a1e 0%, #132d20 50%, #0d2519 100%);
+    border: 1.5px solid var(--gold);
+    border-radius: 20px;
+    padding: 28px 24px 24px 24px;
+    margin: 10px 0 10px 0;
+    animation: fadeSlideUp 0.5s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .welcome-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 30% 40%, rgba(26,107,60,0.18) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  /* Top section: illustration + text */
+  .wc-top { display: flex; align-items: center; gap: 24px; margin-bottom: 22px; }
+
+  /* Mosque SVG illustration area */
+  .wc-illustration { flex-shrink: 0; width: 160px; display: flex; align-items: center; justify-content: center; }
+  .wc-illustration svg { width: 150px; height: 150px; }
+
+  /* Center text */
+  .wc-text { flex: 1; }
+  .wc-text h2 {
+    font-family: 'Cinzel', serif;
+    color: var(--gold);
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    letter-spacing: 0.5px;
+  }
+  .wc-text p {
+    color: #c8d8c8;
+    font-size: 15px;
+    line-height: 1.8;
+  }
+  .wc-text p b { color: var(--gold); font-weight: 700; }
+
+  /* Bottom feature buttons row */
+  .wc-features { display: flex; gap: 14px; justify-content: center; }
+  .feat-btn {
+    flex: 1;
+    background: rgba(10, 50, 30, 0.7);
+    border: 1.5px solid rgba(201,168,76,0.55);
+    border-radius: 14px;
+    padding: 18px 10px 16px 10px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s, box-shadow 0.2s, border-color 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .feat-btn:hover {
+    background: rgba(20, 80, 45, 0.85);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(201,168,76,0.22);
+    border-color: var(--gold);
+  }
+  .feat-btn .feat-icon { width: 54px; height: 54px; }
+  .feat-btn .feat-label {
+    color: var(--gold);
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.3;
+    letter-spacing: 0.3px;
+  }
+
+  /* ── MESSAGES ── */
+  .msg { display: flex; flex-direction: column; max-width: 85%; animation: fadeSlideUp 0.35s ease; }
+  .msg.user { align-self: flex-end; }
+  .msg.assistant { align-self: flex-start; }
+  .msg-bubble { padding: 20px 24px; border-radius: var(--radius-lg); font-size: 18px; line-height: 1.95; }
+  .msg.user .msg-bubble { background: linear-gradient(135deg, #1a3a2a, #0d2137); border: 1px solid var(--gold); border-bottom-right-radius: 4px; color: var(--gold-light); white-space: pre-wrap; }
+  .msg.assistant .msg-bubble { background: linear-gradient(135deg, #0d2137, #1a3a2a); border: 1px solid var(--green-dark); border-bottom-left-radius: 4px; color: var(--gold-light); }
+  .msg-bubble.markdown-body { white-space: normal; font-size: 18px; line-height: 2.0; }
+  .msg-bubble.markdown-body h2 { color: var(--gold); font-family: 'Cinzel', serif; font-size: 26px; margin: 22px 0 10px 0; border-bottom: 1px solid rgba(201,168,76,0.3); padding-bottom: 6px; }
+  .msg-bubble.markdown-body h3 { color: var(--gold-light); font-size: 22px; margin: 16px 0 8px 0; font-weight: 700; }
+  .msg-bubble.markdown-body p { margin: 8px 0; line-height: 1.9; }
+  .msg-bubble.markdown-body ul, .msg-bubble.markdown-body ol { padding-left: 20px; margin: 6px 0; }
+  .msg-bubble.markdown-body li { margin: 8px 0; line-height: 1.95; font-size: 18px; }
+  .msg-bubble.markdown-body strong { color: var(--gold); font-weight: 700; }
+  .msg-bubble.markdown-body em { color: var(--green-muted); font-style: italic; }
+  .msg-bubble.markdown-body blockquote { border-left: 3px solid var(--gold); margin: 8px 0; padding: 6px 14px; background: rgba(201,168,76,0.07); border-radius: 4px; }
+  .msg-bubble.markdown-body a { color: var(--gold); text-decoration: underline; }
+  .msg-bubble.markdown-body hr { border: none; border-top: 1px solid rgba(201,168,76,0.25); margin: 10px 0; }
+  .msg-bubble.markdown-body code { background: rgba(201,168,76,0.1); border: 1px solid rgba(201,168,76,0.2); border-radius: 4px; padding: 1px 6px; font-size: 13px; }
+  .msg-bubble.markdown-body pre { background: rgba(0,0,0,0.3); border: 1px solid rgba(201,168,76,0.2); border-radius: 8px; padding: 12px; overflow-x: auto; margin: 8px 0; }
+  .msg-bubble.markdown-body pre code { background: none; border: none; padding: 0; }
+  .msg-badge { display: inline-block; padding: 3px 12px; border-radius: 20px; font-size: 11px; margin-bottom: 6px; border: 1px solid var(--gold); color: var(--gold-light); align-self: flex-start; }
+  .msg-enriched { color: #5a8a5a; font-size: 11px; margin-bottom: 4px; }
+  .sunnah-links { margin-top: 8px; padding: 8px 12px; background: rgba(201,168,76,0.07); border: 1px solid rgba(201,168,76,0.2); border-radius: 8px; }
+  .sunnah-links p { color: var(--green-muted); font-size: 11px; margin-bottom: 4px; }
+  .sunnah-links a { color: var(--gold); font-size: 12px; text-decoration: underline; display: block; margin-bottom: 2px; word-break: break-all; }
+  .typing-indicator { align-self: flex-start; display: flex; align-items: center; gap: 6px; padding: 12px 18px; background: linear-gradient(135deg, #0d2137, #1a3a2a); border: 1px solid var(--green-dark); border-radius: var(--radius-lg); border-bottom-left-radius: 4px; }
+  .typing-indicator span { color: var(--green-muted); font-size: 13px; }
+  .dots { display: flex; gap: 4px; }
+  .dot { width: 7px; height: 7px; background: var(--gold); border-radius: 50%; animation: bounce 1.2s infinite; }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-6px); } }
+
+  /* Input */
+  .chat-input-area { padding: 14px 20px 18px 20px; background: var(--bg-dark); border-top: 1px solid rgba(201,168,76,0.2); flex-shrink: 0; }
+  .input-row { display: flex; gap: 10px; align-items: center; background: var(--accent-blue); border: 2px solid var(--gold); border-radius: var(--radius-pill); padding: 6px 6px 6px 18px; }
+  #chat-input { flex: 1; background: transparent; border: none; outline: none; color: var(--gold-light); font-family: 'Lato', sans-serif; font-size: 16px; resize: none; max-height: 120px; overflow-y: auto; line-height: 1.5; padding: 6px 0; }
+  #chat-input::placeholder { color: #506070; }
+  .send-btn { width: 40px; height: 40px; background: linear-gradient(135deg, #1a6b3c, #c9a84c); border: none; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: transform 0.2s, opacity 0.2s; }
+  .send-btn:hover { transform: scale(1.08); opacity: 0.9; }
+  .send-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .send-btn svg { width: 18px; height: 18px; fill: white; }
+  .mobile-menu-btn { display: none; background: transparent; border: none; color: var(--gold); font-size: 22px; cursor: pointer; padding: 4px 8px; }
+
+  @media (max-width: 768px) {
+    #chat-page { position: relative; }
+    .sidebar { position: absolute; left: -280px; top: 0; bottom: 0; z-index: 100; transition: left 0.3s ease; box-shadow: 4px 0 30px rgba(0,0,0,0.5); }
+    .sidebar.open { left: 0; }
+    .mobile-menu-btn { display: block; }
+    .chat-header { padding-top: 12px; }
+    .wc-top { flex-direction: column; text-align: center; gap: 14px; }
+    .wc-illustration { width: 100%; }
+    .wc-features { flex-wrap: wrap; }
+    .feat-btn { min-width: 120px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- AUTH MODAL                                            -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div id="auth-modal">
+  <div class="auth-card">
+    <button class="modal-close-btn" id="modal-close-btn">✕</button>
+    <div class="auth-header">
+      <span class="mosque-icon">🕌</span>
+      <h2>AI Islamic Mentor</h2>
+      <div class="subtitle">Sign in to save your chat history</div>
+    </div>
+    <hr class="auth-divider"/>
+    <div class="tab-switcher">
+      <button class="tab-btn active" id="tab-login-btn">🔑 Login</button>
+      <button class="tab-btn" id="tab-reg-btn">📝 Register</button>
+    </div>
+    <div class="tab-panel active" id="panel-login">
+      <h3>Welcome Back! 👋</h3>
+      <p class="tab-desc">Sign in to continue your Islamic learning journey</p>
+      <div id="login-error" class="error-msg"></div>
+      <div id="login-success" class="success-msg"></div>
+      <div class="form-group">
+        <label>📧 Email</label>
+        <input type="email" id="login-email" placeholder="Enter your email" autocomplete="email"/>
+      </div>
+      <div class="form-group">
+        <label>🔒 Password</label>
+        <input type="password" id="login-password" placeholder="Enter your password" autocomplete="current-password"/>
+      </div>
+      <button class="btn-primary" id="login-btn">🚀 Sign In</button>
+    </div>
+    <div class="tab-panel" id="panel-register">
+      <h3>Create Account ✨</h3>
+      <p class="tab-desc">Join us and start your Islamic learning journey</p>
+      <div id="reg-error" class="error-msg"></div>
+      <div id="reg-success" class="success-msg"></div>
+      <div class="form-group">
+        <label>👤 Full Name</label>
+        <input type="text" id="reg-name" placeholder="Enter your full name" autocomplete="name"/>
+      </div>
+      <div class="form-group">
+        <label>📧 Email</label>
+        <input type="email" id="reg-email" placeholder="Enter your email" autocomplete="email"/>
+      </div>
+      <div class="form-group">
+        <label>🔒 Password</label>
+        <input type="password" id="reg-password" placeholder="Minimum 6 characters" autocomplete="new-password"/>
+      </div>
+      <div class="form-group">
+        <label>🔒 Confirm Password</label>
+        <input type="password" id="reg-confirm" placeholder="Repeat your password" autocomplete="new-password"/>
+      </div>
+      <button class="btn-primary" id="register-btn">📝 Create Account</button>
+    </div>
+    <hr class="auth-divider"/>
+    <div class="auth-footer">
+      🔒 Your data is secure &amp; protected by Firebase<br>
+      ⚠️ For serious Islamic matters, consult a qualified scholar
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- CHAT PAGE                                             -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div id="chat-page">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-top">
+      <!-- Brand with mosque SVG icon -->
+      <div class="sidebar-brand">
+        <svg class="sidebar-brand-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 2 L18 7 L16 6 L14 7 Z" fill="#c9a84c"/>
+          <rect x="14" y="6" width="4" height="3" fill="#c9a84c"/>
+          <ellipse cx="16" cy="10" rx="5" ry="4" fill="#c9a84c"/>
+          <rect x="11" y="13" width="10" height="8" fill="#c9a84c"/>
+          <rect x="4" y="17" width="7" height="4" fill="#c9a84c" rx="1"/>
+          <rect x="21" y="17" width="7" height="4" fill="#c9a84c" rx="1"/>
+          <rect x="2" y="21" width="28" height="3" fill="#c9a84c" rx="1"/>
+          <rect x="5" y="24" width="4" height="5" fill="#c9a84c"/>
+          <rect x="23" y="24" width="4" height="5" fill="#c9a84c"/>
+          <rect x="13" y="21" width="6" height="8" fill="#c9a84c"/>
+        </svg>
+        AI Islamic Mentor
+      </div>
+      <button class="new-chat-btn" id="new-chat-btn">➕ New Chat</button>
+
+      <!-- Guest banner -->
+      <div class="guest-banner" id="guest-banner">
+        <div class="gb-label"><span class="gb-label-icon">👤</span> You are browsing as Guest</div>
+        <div class="gb-btns">
+          <button class="gb-btn" id="sidebar-login-btn">🔑 Login</button>
+          <button class="gb-btn register" id="sidebar-register-btn">📝 Register</button>
+        </div>
+      </div>
+
+      <!-- User card -->
+      <div class="user-card" id="user-card" style="display:none;">
+        <div class="avatar">👤</div>
+        <div class="user-info">
+          <div class="uname" id="sidebar-name">User</div>
+          <div class="uemail" id="sidebar-email">-</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-history" id="sidebar-history">
+      <div class="history-section-label" style="padding-top:14px;">Chat History</div>
+      <div class="no-history-msg">💬 Login to see your chat history.<br>You can still ask questions as a guest!</div>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
+      <button class="sidebar-btn danger" id="logout-btn" style="display:none;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Logout
+      </button>
+      <div class="sidebar-warning">⚠️ For serious matters, always consult a qualified Islamic scholar.</div>
+    </div>
+  </div>
+
+  <!-- MAIN AREA -->
+  <div class="main-area">
+    <div class="chat-header">
+      <div class="mobile-header-row">
+        <button class="mobile-menu-btn" id="mobile-menu-btn">☰</button>
+      </div>
+      <div class="chat-header-brand">
+        <!-- Mosque SVG for header -->
+        <svg class="header-mosque-svg" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M30 3 L33 11 L30 9 L27 11 Z" fill="#c9a84c"/>
+          <rect x="27" y="10" width="6" height="5" fill="#c9a84c"/>
+          <ellipse cx="30" cy="18" rx="9" ry="7" fill="#c9a84c" opacity="0.9"/>
+          <rect x="21" y="24" width="18" height="14" fill="#c9a84c"/>
+          <rect x="7" y="30" width="12" height="8" fill="#c9a84c" rx="2"/>
+          <rect x="41" y="30" width="12" height="8" fill="#c9a84c" rx="2"/>
+          <rect x="3" y="38" width="54" height="5" fill="#c9a84c" rx="2"/>
+          <rect x="8" y="43" width="7" height="10" fill="#c9a84c"/>
+          <rect x="45" y="43" width="7" height="10" fill="#c9a84c"/>
+          <rect x="25" y="38" width="10" height="15" fill="#c9a84c"/>
+          <!-- windows -->
+          <rect x="26" y="27" width="4" height="5" rx="2" fill="#0a1628" opacity="0.6"/>
+          <rect x="30" y="27" width="4" height="5" rx="2" fill="#0a1628" opacity="0.6"/>
+        </svg>
+        <h1>AI Islamic Mentor</h1>
+      </div>
+      <div class="arabic-title">اَلْمُرْشِدُ الْإِسْلَامِيُّ الذَّكِيّ</div>
+      <div class="chat-subtitle">AI-Powered &bull; Quran &amp; Sunnah Based &bull; Study-Friendly Responses</div>
+      <div class="header-divider">
+        <hr/>
+        <span class="header-ornament">✦</span>
+        <hr/>
+      </div>
+    </div>
+
+    <div class="messages-container" id="messages-container">
+      <!-- WELCOME CARD — matches screenshot layout -->
+      <div class="welcome-card" id="welcome-card">
+
+        <!-- Top: illustration + greeting text -->
+        <div class="wc-top">
+          <!-- Mosque + crescent moon illustration -->
+          <div class="wc-illustration">
+            <svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Stars -->
+              <circle cx="20" cy="18" r="1.5" fill="#c9a84c" opacity="0.7"/>
+              <circle cx="140" cy="25" r="1.5" fill="#c9a84c" opacity="0.7"/>
+              <circle cx="130" cy="12" r="1" fill="#c9a84c" opacity="0.5"/>
+              <circle cx="35" cy="35" r="1" fill="#c9a84c" opacity="0.5"/>
+              <circle cx="125" cy="45" r="1.2" fill="#c9a84c" opacity="0.6"/>
+
+              <!-- Crescent moon -->
+              <circle cx="105" cy="28" r="18" fill="#c9a84c" opacity="0.9"/>
+              <circle cx="112" cy="22" r="15" fill="#0f2a1e"/>
+
+              <!-- Star of crescent -->
+              <polygon points="125,15 126.5,19.5 131,21 126.5,22.5 125,27 123.5,22.5 119,21 123.5,19.5" fill="#c9a84c"/>
+
+              <!-- Ground line -->
+              <rect x="0" y="145" width="160" height="15" fill="#0d2519" rx="0"/>
+
+              <!-- Left minaret -->
+              <rect x="18" y="90" width="14" height="55" fill="#c9a84c" rx="1"/>
+              <rect x="15" y="85" width="20" height="8" fill="#c9a84c" rx="1"/>
+              <ellipse cx="25" cy="82" rx="8" ry="6" fill="#c9a84c"/>
+              <polygon points="25,68 28,82 22,82" fill="#c9a84c"/>
+
+              <!-- Right minaret -->
+              <rect x="128" y="90" width="14" height="55" fill="#c9a84c" rx="1"/>
+              <rect x="125" y="85" width="20" height="8" fill="#c9a84c" rx="1"/>
+              <ellipse cx="135" cy="82" rx="8" ry="6" fill="#c9a84c"/>
+              <polygon points="135,68 138,82 132,82" fill="#c9a84c"/>
+
+              <!-- Main mosque body -->
+              <rect x="35" y="105" width="90" height="40" fill="#c9a84c" rx="2"/>
+
+              <!-- Main dome -->
+              <rect x="50" y="88" width="60" height="20" fill="#c9a84c"/>
+              <ellipse cx="80" cy="88" rx="30" ry="22" fill="#c9a84c"/>
+
+              <!-- Central spire -->
+              <rect x="77" y="58" width="6" height="18" fill="#c9a84c"/>
+              <polygon points="80,50 84,66 76,66" fill="#c9a84c"/>
+
+              <!-- Side domes -->
+              <ellipse cx="52" cy="104" rx="14" ry="10" fill="#b8943e"/>
+              <ellipse cx="108" cy="104" rx="14" ry="10" fill="#b8943e"/>
+
+              <!-- Door arch -->
+              <rect x="70" y="118" width="20" height="27" fill="#0f2a1e" rx="10"/>
+
+              <!-- Windows on main body -->
+              <ellipse cx="50" cy="115" rx="6" ry="8" fill="#0f2a1e" opacity="0.7"/>
+              <ellipse cx="110" cy="115" rx="6" ry="8" fill="#0f2a1e" opacity="0.7"/>
+
+              <!-- Dome windows -->
+              <ellipse cx="80" cy="80" rx="6" ry="8" fill="#0f2a1e" opacity="0.5"/>
+
+              <!-- Ground details -->
+              <rect x="0" y="143" width="160" height="3" fill="#c9a84c" opacity="0.3"/>
+            </svg>
+          </div>
+
+          <!-- Greeting + description -->
+          <div class="wc-text">
+            <h2 id="welcome-heading">Assalamu Alaikum!</h2>
+            <p>
+              Welcome to AI Islamic Mentor!<br>
+              Ask me about <b>Tafsir</b>, <b>Hadith</b>, or any <b>Islamic concept</b>.<br>
+              I will give you structured, study-friendly answers.
+            </p>
+          </div>
+        </div>
+
+        <!-- Bottom: 4 feature buttons -->
+        <div class="wc-features">
+          <!-- Quran Tarjuma -->
+          <div class="feat-btn" onclick="prefillInput('Quran Tarjuma')">
+            <svg class="feat-icon" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="8" y="6" width="44" height="52" rx="4" fill="#c9a84c" opacity="0.15" stroke="#c9a84c" stroke-width="2"/>
+              <rect x="14" y="12" width="32" height="3" rx="1.5" fill="#c9a84c" opacity="0.8"/>
+              <rect x="14" y="19" width="32" height="3" rx="1.5" fill="#c9a84c" opacity="0.8"/>
+              <rect x="14" y="26" width="24" height="3" rx="1.5" fill="#c9a84c" opacity="0.8"/>
+              <rect x="14" y="33" width="28" height="3" rx="1.5" fill="#c9a84c" opacity="0.6"/>
+              <rect x="14" y="40" width="20" height="3" rx="1.5" fill="#c9a84c" opacity="0.6"/>
+              <path d="M8 6 Q30 2 52 6" stroke="#c9a84c" stroke-width="2" fill="none"/>
+              <rect x="26" y="4" width="8" height="4" fill="#c9a84c" rx="1"/>
+            </svg>
+            <span class="feat-label">Quran<br>Tarjuma</span>
+          </div>
+
+          <!-- Hadith -->
+          <div class="feat-btn" onclick="prefillInput('Hadith')">
+            <svg class="feat-icon" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Tasbih beads -->
+              <circle cx="30" cy="8" r="5" fill="#c9a84c"/>
+              <circle cx="46" cy="16" r="4" fill="#c9a84c" opacity="0.9"/>
+              <circle cx="52" cy="30" r="4" fill="#c9a84c" opacity="0.85"/>
+              <circle cx="46" cy="44" r="4" fill="#c9a84c" opacity="0.8"/>
+              <circle cx="30" cy="50" r="4" fill="#c9a84c" opacity="0.75"/>
+              <circle cx="14" cy="44" r="4" fill="#c9a84c" opacity="0.8"/>
+              <circle cx="8" cy="30" r="4" fill="#c9a84c" opacity="0.85"/>
+              <circle cx="14" cy="16" r="4" fill="#c9a84c" opacity="0.9"/>
+              <path d="M30 13 Q38 14 42 20 Q48 26 48 30 Q48 40 40 46 Q36 49 30 46 Q22 43 16 38 Q10 32 12 24 Q14 16 20 13 Q24 11 30 13Z" stroke="#c9a84c" stroke-width="1.5" fill="none"/>
+              <!-- Tassel -->
+              <line x1="30" y1="3" x2="30" y2="0" stroke="#c9a84c" stroke-width="2"/>
+              <circle cx="30" cy="4" r="3" fill="#c9a84c"/>
+              <line x1="28" y1="1" x2="26" y2="-2" stroke="#c9a84c" stroke-width="1.5"/>
+              <line x1="30" y1="1" x2="30" y2="-3" stroke="#c9a84c" stroke-width="1.5"/>
+              <line x1="32" y1="1" x2="34" y2="-2" stroke="#c9a84c" stroke-width="1.5"/>
+            </svg>
+            <span class="feat-label">Hadith</span>
+          </div>
+
+          <!-- Tafsir -->
+          <div class="feat-btn" onclick="prefillInput('Tafsir')">
+            <svg class="feat-icon" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Mosque dome icon -->
+              <rect x="10" y="38" width="40" height="16" fill="#c9a84c" rx="2"/>
+              <ellipse cx="30" cy="38" rx="20" ry="14" fill="#c9a84c"/>
+              <rect x="26" y="18" width="8" height="8" fill="#c9a84c"/>
+              <ellipse cx="30" cy="18" rx="8" ry="6" fill="#c9a84c"/>
+              <polygon points="30,8 33,17 27,17" fill="#c9a84c"/>
+              <rect x="24" y="46" width="12" height="8" fill="#0f2a1e" rx="6"/>
+              <ellipse cx="30" cy="32" rx="5" ry="6" fill="#0f2a1e" opacity="0.5"/>
+              <!-- Side minarets small -->
+              <rect x="6" y="34" width="6" height="20" fill="#c9a84c" rx="1"/>
+              <ellipse cx="9" cy="33" rx="4" ry="3" fill="#c9a84c"/>
+              <rect x="48" y="34" width="6" height="20" fill="#c9a84c" rx="1"/>
+              <ellipse cx="51" cy="33" rx="4" ry="3" fill="#c9a84c"/>
+            </svg>
+            <span class="feat-label">Tafsir</span>
+          </div>
+
+          <!-- Islamic Questions -->
+          <div class="feat-btn" onclick="prefillInput('Islamic Questions')">
+            <svg class="feat-icon" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Star and crescent -->
+              <path d="M30 8 A22 22 0 1 1 8.5 42 A17 17 0 1 0 30 8Z" fill="#c9a84c"/>
+              <!-- Star -->
+              <polygon points="44,20 45.5,25 51,27 46,30 47.5,35 43,32 38,35 39.5,30 35,27 40.5,25" fill="#c9a84c"/>
+              <!-- inner crescent cut -->
+              <path d="M30 14 A16 16 0 1 1 14.5 40 A12 12 0 1 0 30 14Z" fill="#0f2a1e"/>
+            </svg>
+            <span class="feat-label">Islamic<br>Questions</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="chat-input-area">
+      <div class="input-row">
+        <textarea id="chat-input" rows="1" placeholder="✍️  Ask your Islamic question... (English or Urdu)"></textarea>
+        <button class="send-btn" id="send-btn">
+          <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+
+<script>
+var FLASK_URL = 'http://localhost:5000';
+
+var firebaseConfig = {
+  apiKey:            "AIzaSyCMohn28p791YK-YdEbASFCDje_x7O_eww",
+  authDomain:        "ai-islamic-mentor-9a3ac.firebaseapp.com",
+  projectId:         "ai-islamic-mentor-9a3ac",
+  storageBucket:     "ai-islamic-mentor-9a3ac.firebasestorage.app",
+  messagingSenderId: "493355964040",
+  appId:             "1:493355964040:web:e1076fee42a102f7fff13d"
+};
+firebase.initializeApp(firebaseConfig);
+var auth = firebase.auth();
+var db   = firebase.firestore();
+
+marked.setOptions({ breaks: true, gfm: true });
+
+var arabicScriptRegex = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/;
+var urduSpecificRegex = /[\u0679\u0688\u0691\u06BA\u06BE\u06C1\u06C3\u06CC\u06D2\u06D3]/;
+
+function scriptRatio(text) {
+  var total = 0, scriptCount = 0;
+  for (var i = 0; i < text.length; i++) {
+    var c = text[i];
+    if (c.trim() === '' || '.,;:!?-_()[]{}"\'*#>'.indexOf(c) >= 0) continue;
+    total++;
+    if (arabicScriptRegex.test(c)) scriptCount++;
+  }
+  return total === 0 ? 0 : scriptCount / total;
+}
+
+function applyUrduFix(container) {
+  var elements = container.querySelectorAll('p, li, h2, h3, h4, td, blockquote');
+  elements.forEach(function(el) {
+    var text  = el.textContent || '';
+    var ratio = scriptRatio(text);
+    if (ratio > 0.4) {
+      el.style.direction  = 'rtl';
+      el.style.textAlign  = 'right';
+      el.style.lineHeight = '2.4';
+      el.style.fontSize   = el.tagName === 'H2' ? '26px' : el.tagName === 'H3' ? '22px' : '20px';
+      if (urduSpecificRegex.test(text)) {
+        el.style.fontFamily = "'Noto Nastaliq Urdu', serif";
+      } else {
+        el.style.fontFamily  = "'Noto Naskh Arabic', 'Amiri', serif";
+        el.style.fontSize    = el.tagName === 'H2' ? '28px' : el.tagName === 'H3' ? '24px' : '22px';
+        el.style.lineHeight  = '2.8';
+        el.style.letterSpacing = '0.5px';
+      }
+    } else {
+      el.style.direction = 'ltr';
+      el.style.textAlign = 'left';
+      el.style.lineHeight = '1.95';
+    }
+  });
+  var lists = container.querySelectorAll('ul, ol');
+  lists.forEach(function(list) {
+    var ratio = scriptRatio(list.textContent || '');
+    if (ratio > 0.4) {
+      list.style.direction    = 'rtl';
+      list.style.textAlign    = 'right';
+      list.style.paddingRight = '28px';
+      list.style.paddingLeft  = '0';
+    } else {
+      list.style.direction    = 'ltr';
+      list.style.textAlign    = 'left';
+      list.style.paddingLeft  = '20px';
+      list.style.paddingRight = '0';
+    }
+  });
+}
+
+var currentUser  = null;
+var activeChatId = null;
+var isSending    = false;
+
+function openModal(tab) {
+  switchTab(tab || 'login');
+  document.getElementById('auth-modal').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('auth-modal').classList.remove('open');
+}
+
+function showMsg(id, text, type) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = text;
+  el.className = (type === 'success' ? 'success-msg' : 'error-msg') + ' show';
+  setTimeout(function() { el.classList.remove('show'); }, 4000);
+}
+function setLoading(btnId, state) {
+  var b = document.getElementById(btnId);
+  if (!b) return;
+  b.disabled = state;
+  b.style.opacity = state ? '0.7' : '1';
+}
+function escapeHtml(t) {
+  return String(t)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/\n/g, '<br>');
+}
+function scrollToBottom() {
+  var c = document.getElementById('messages-container');
+  c.scrollTop = c.scrollHeight;
+}
+function dateKey(d) {
+  return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate();
+}
+function makeId() {
+  return 'chat_' + Date.now() + '_' + Math.floor(Math.random() * 9999);
+}
+function switchTab(tab) {
+  document.getElementById('tab-login-btn').classList.toggle('active', tab === 'login');
+  document.getElementById('tab-reg-btn').classList.toggle('active', tab === 'register');
+  document.getElementById('panel-login').classList.toggle('active', tab === 'login');
+  document.getElementById('panel-register').classList.toggle('active', tab === 'register');
+}
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+function updateAuthUI(isLoggedIn) {
+  document.getElementById('guest-banner').style.display = isLoggedIn ? 'none'  : 'block';
+  document.getElementById('user-card').style.display    = isLoggedIn ? 'flex'  : 'none';
+  document.getElementById('logout-btn').style.display   = isLoggedIn ? 'flex'  : 'none';
+}
+
+function handleLogin() {
+  var email = document.getElementById('login-email').value.trim();
+  var pass  = document.getElementById('login-password').value;
+  if (!email || !pass) { showMsg('login-error', 'Please fill in all fields!', 'error'); return; }
+  setLoading('login-btn', true);
+  auth.signInWithEmailAndPassword(email, pass)
+    .then(function() { setLoading('login-btn', false); closeModal(); })
+    .catch(function(err) {
+      setLoading('login-btn', false);
+      var msg = err.code === 'auth/user-not-found'     ? 'Account not found. Please register first.'
+              : err.code === 'auth/wrong-password'     ? 'Incorrect password!'
+              : err.code === 'auth/invalid-credential' ? 'Invalid email or password!'
+              : err.code === 'auth/invalid-email'      ? 'Please enter a valid email address!'
+              : err.message;
+      showMsg('login-error', msg, 'error');
+    });
+}
+
+function handleRegister() {
+  var name    = document.getElementById('reg-name').value.trim();
+  var email   = document.getElementById('reg-email').value.trim();
+  var pass    = document.getElementById('reg-password').value;
+  var confirm = document.getElementById('reg-confirm').value;
+  if (!name || !email || !pass || !confirm) { showMsg('reg-error', 'Please fill in all fields!', 'error'); return; }
+  if (pass !== confirm) { showMsg('reg-error', 'Passwords do not match!', 'error'); return; }
+  if (pass.length < 6)  { showMsg('reg-error', 'Password must be at least 6 characters!', 'error'); return; }
+  setLoading('register-btn', true);
+  auth.createUserWithEmailAndPassword(email, pass)
+    .then(function(cred) {
+      return db.collection('users').doc(cred.user.uid).set({
+        name: name, email: email,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    })
+    .then(function() {
+      setLoading('register-btn', false);
+      showMsg('reg-success', 'Account created! Signing you in...', 'success');
+      setTimeout(function() { closeModal(); }, 1200);
+    })
+    .catch(function(err) {
+      setLoading('register-btn', false);
+      var msg = err.code === 'auth/email-already-in-use'
+              ? 'An account with this email already exists!' : err.message;
+      showMsg('reg-error', msg, 'error');
+    });
+}
+
+function handleLogout() { auth.signOut(); }
+
+auth.onAuthStateChanged(function(user) {
+  if (user) {
+    db.collection('users').doc(user.uid).get()
+      .then(function(doc) {
+        var name = doc.exists ? doc.data().name : user.email.split('@')[0];
+        currentUser = { uid: user.uid, name: name, email: user.email };
+        document.getElementById('sidebar-name').textContent  = name;
+        document.getElementById('sidebar-email').textContent = user.email;
+        updateAuthUI(true);
+        loadHistorySidebar();
+        showWelcome();
+      })
+      .catch(function() {
+        currentUser = { uid: user.uid, name: user.email.split('@')[0], email: user.email };
+        document.getElementById('sidebar-name').textContent  = currentUser.name;
+        document.getElementById('sidebar-email').textContent = user.email;
+        updateAuthUI(true);
+        showWelcome();
+      });
+  } else {
+    currentUser  = null;
+    activeChatId = makeId();
+    updateAuthUI(false);
+    document.getElementById('sidebar-history').innerHTML =
+      '<div class="history-section-label" style="padding-top:14px;">Chat History</div>' +
+      '<div class="no-history-msg">💬 Login to see your chat history.<br>You can still ask questions as a guest!</div>';
+    showWelcome();
+  }
+});
+
+function loadHistorySidebar() {
+  if (!currentUser) return;
+  db.collection('chats')
+    .where('userId', '==', currentUser.uid)
+    .orderBy('createdAt', 'desc')
+    .get()
+    .then(function(snapshot) {
+      var chats = [];
+      snapshot.forEach(function(doc) {
+        var d = doc.data();
+        chats.push({ id: doc.id, title: d.title, createdAt: d.createdAt ? d.createdAt.toDate().toISOString() : new Date().toISOString() });
+      });
+      renderHistorySidebar(chats);
+    })
+    .catch(function(err) { console.error('Error loading chats:', err); renderHistorySidebar([]); });
+}
+
+function renderHistorySidebar(chats) {
+  var container = document.getElementById('sidebar-history');
+  var headerHtml = '<div class="history-section-label" style="padding-top:14px;">Chat History</div>';
+  if (!chats || chats.length === 0) {
+    container.innerHTML = headerHtml + '<div class="no-history-msg">💬 No previous chats yet.<br>Start asking a question!</div>';
+    return;
+  }
+  var now = new Date(), todayStr = dateKey(now);
+  var yest = new Date(now); yest.setDate(yest.getDate() - 1);
+  var yestStr = dateKey(yest);
+  var groups = { Today: [], Yesterday: [], Older: [] };
+  for (var i = 0; i < chats.length; i++) {
+    var d = dateKey(new Date(chats[i].createdAt));
+    if (d === todayStr) groups.Today.push(chats[i]);
+    else if (d === yestStr) groups.Yesterday.push(chats[i]);
+    else groups.Older.push(chats[i]);
+  }
+  var html = headerHtml;
+  ['Today','Yesterday','Older'].forEach(function(label) {
+    var list = groups[label];
+    if (!list.length) return;
+    html += '<div class="history-section-label">' + label + '</div>';
+    list.forEach(function(chat) {
+      var isActive = (chat.id === activeChatId);
+      html += '<div class="chat-history-item' + (isActive ? ' active' : '') + '" data-chatid="' + chat.id + '">' +
+        '<span class="chat-title">💬 ' + escapeHtml(chat.title) + '</span>' +
+        '<button class="delete-btn" data-deleteid="' + chat.id + '">🗑</button>' +
+      '</div>';
+    });
+  });
+  container.innerHTML = html;
+  container.querySelectorAll('.chat-history-item').forEach(function(item) {
+    item.addEventListener('click', function(e) {
+      if (e.target.classList.contains('delete-btn')) return;
+      openChat(item.getAttribute('data-chatid'));
+    });
+  });
+  container.querySelectorAll('.delete-btn').forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      deleteChat(btn.getAttribute('data-deleteid'));
+    });
+  });
+}
+
+function openChat(id) {
+  activeChatId = id;
+  db.collection('chats').doc(id).collection('messages')
+    .orderBy('createdAt', 'asc').get()
+    .then(function(snapshot) {
+      loadHistorySidebar();
+      var container = document.getElementById('messages-container');
+      container.innerHTML = '';
+      snapshot.forEach(function(doc) {
+        var m = doc.data();
+        if (m.role === 'user') renderUserBubble(m.content);
+        else renderAssistantBubble(m.content, m.queryType || 'general', m.contextFound || false, m.sunnahLinks || []);
+      });
+      scrollToBottom();
+    });
+}
+
+function deleteChat(id) {
+  db.collection('chats').doc(id).collection('messages').get()
+    .then(function(snapshot) {
+      var batch = db.batch();
+      snapshot.forEach(function(doc) { batch.delete(doc.ref); });
+      return batch.commit();
+    })
+    .then(function() { return db.collection('chats').doc(id).delete(); })
+    .then(function() {
+      if (activeChatId === id) startNewChat();
+      else loadHistorySidebar();
+    });
+}
+
+function saveMessageToFirestore(chatId, role, content, queryType, contextFound, sunnahLinks, chatTitle) {
+  if (!currentUser) return;
+  var chatRef = db.collection('chats').doc(chatId);
+  chatRef.get().then(function(doc) {
+    if (!doc.exists) {
+      chatRef.set({ userId: currentUser.uid, title: chatTitle || 'New Chat', createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+    }
+    chatRef.collection('messages').add({
+      role: role, content: content,
+      queryType: queryType || 'general',
+      contextFound: contextFound || false,
+      sunnahLinks: sunnahLinks || [],
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+  });
+}
+
+function showWelcome() {
+  var heading = document.getElementById('welcome-heading');
+  if (heading) heading.textContent = 'Assalamu Alaikum!';
+  var card = document.getElementById('welcome-card');
+  if (card) card.style.display = 'block';
+}
+
+function prefillInput(text) {
+  var inp = document.getElementById('chat-input');
+  inp.value = text;
+  inp.focus();
+  inp.style.height = 'auto';
+  inp.style.height = Math.min(inp.scrollHeight, 120) + 'px';
+}
+
+function startNewChat() {
+  activeChatId = makeId();
+  if (currentUser) loadHistorySidebar();
+  var container = document.getElementById('messages-container');
+  container.innerHTML = '';
+  var card = document.createElement('div');
+  card.id = 'welcome-card';
+  card.className = 'welcome-card';
+  card.innerHTML = document.querySelector('.welcome-card') ? '' : '';
+  // Re-insert the same welcome structure
+  container.innerHTML = document.getElementById('messages-container').innerHTML;
+  location.reload(); // simplest reset
+}
+
+// ── QURAN API ──
+var SURAH_AYAH_COUNT = {1:7,2:286,3:200,4:176,5:120,6:165,7:206,8:75,9:129,10:109,11:123,12:111,13:43,14:52,15:99,16:128,17:111,18:110,19:98,20:135,21:112,22:78,23:118,24:64,25:77,26:227,27:93,28:88,29:69,30:60,31:34,32:30,33:73,34:54,35:45,36:83,37:182,38:88,39:75,40:85,41:54,42:53,43:89,44:59,45:37,46:35,47:38,48:29,49:18,50:45,51:60,52:49,53:62,54:55,55:78,56:96,57:29,58:22,59:24,60:13,61:14,62:11,63:11,64:18,65:12,66:12,67:30,68:52,69:52,70:44,71:28,72:28,73:20,74:56,75:40,76:31,77:50,78:40,79:46,80:42,81:29,82:19,83:36,84:25,85:22,86:17,87:19,88:26,89:30,90:20,91:15,92:21,93:11,94:8,95:8,96:19,97:5,98:8,99:8,100:11,101:11,102:8,103:3,104:9,105:5,106:4,107:7,108:3,109:6,110:3,111:5,112:4,113:5,114:6};
+var SURAH_MAP = {'fatiha':1,'al-fatiha':1,'fatihah':1,'baqara':2,'al-baqara':2,'baqarah':2,'imran':3,'al-imran':3,'nisa':4,'an-nisa':4,'maidah':5,'al-maidah':5,'anam':6,'al-anam':6,'araf':7,'al-araf':7,'anfal':8,'al-anfal':8,'tawba':9,'taubah':9,'tauba':9,'toba':9,'touba':9,'tuba':9,"bara'a":9,'yunus':10,'hud':11,'yusuf':12,'rad':13,'ibrahim':14,'hijr':15,'nahl':16,'isra':17,'kahf':18,'maryam':19,'taha':20,'anbiya':21,'hajj':22,'muminun':23,'nur':24,'furqan':25,'shuara':26,'naml':27,'qasas':28,'ankabut':29,'rum':30,'luqman':31,'sajda':32,'ahzab':33,'saba':34,'fatir':35,'yasin':36,'ya-sin':36,'saffat':37,'sad':38,'zumar':39,'ghafir':40,'fussilat':41,'shura':42,'zukhruf':43,'dukhan':44,'jathiya':45,'ahqaf':46,'muhammad':47,'fath':48,'hujurat':49,'qaf':50,'dhariyat':51,'tur':52,'najm':53,'qamar':54,'rahman':55,'ar-rahman':55,'waqia':56,'hadid':57,'mujadila':58,'hashr':59,'mumtahina':60,'saff':61,'jumuah':62,'munafiqun':63,'taghabun':64,'talaq':65,'tahrim':66,'mulk':67,'qalam':68,'haqqa':69,'maarij':70,'nuh':71,'jinn':72,'muzzammil':73,'muddaththir':74,'qiyama':75,'insan':76,'mursalat':77,'naba':78,'naziat':79,'abasa':80,'takwir':81,'infitar':82,'mutaffifin':83,'inshiqaq':84,'buruj':85,'tariq':86,'ala':87,'ghashiya':88,'fajr':89,'balad':90,'shams':91,'layl':92,'duha':93,'sharh':94,'tin':95,'alaq':96,'qadr':97,'bayyina':98,'zalzala':99,'adiyat':100,'qaria':101,'takathur':102,'asr':103,'humaza':104,'fil':105,'quraysh':106,'maun':107,'kawthar':108,'kafirun':109,'nasr':110,'masad':111,'ikhlas':112,'falaq':113,'nas':114};
+
+function detectSurahAndVerses(query) {
+  var q = query.toLowerCase().replace(/surah|surat|chapter|ayah|ayat|verse|verses/gi, ' ').trim();
+  var surahNum = null;
+  for (var name in SURAH_MAP) {
+    if (q.indexOf(name) >= 0) { surahNum = SURAH_MAP[name]; break; }
+  }
+  if (!surahNum) {
+    var numMatch = query.match(/surah\s*(\d+)/i) || query.match(/chapter\s*(\d+)/i);
+    if (numMatch) surahNum = parseInt(numMatch[1]);
+  }
+  if (!surahNum) return null;
+  var totalAyahs = SURAH_AYAH_COUNT[surahNum] || 7;
+  var from = 1, to = Math.min(7, totalAyahs);
+  var lastMatch   = query.match(/last\s*(\d+)/i);
+  var firstMatch  = query.match(/first\s*(\d+)/i);
+  var rangeMatch  = query.match(/(\d+)\s*(?:to|-|–)\s*(\d+)/);
+  var singleMatch = query.match(/ayah?\s*(\d+)/i) || query.match(/ayat\s*(\d+)/i);
+  if (lastMatch)       { var count = parseInt(lastMatch[1]); from = Math.max(1, totalAyahs - count + 1); to = totalAyahs; }
+  else if (firstMatch) { from = 1; to = parseInt(firstMatch[1]); }
+  else if (rangeMatch) { from = parseInt(rangeMatch[1]); to = parseInt(rangeMatch[2]); }
+  else if (singleMatch){ from = parseInt(singleMatch[1]); to = from; }
+  if (to - from > 19) to = from + 19;
+  from = Math.max(1, Math.min(from, totalAyahs));
+  to   = Math.max(from, Math.min(to, totalAyahs));
+  return { surahNum: surahNum, from: from, to: to };
+}
+
+function fetchQuranVerses(surahNum, from, to) {
+  return fetch('https://api.alquran.cloud/v1/surah/' + surahNum + '/editions/quran-uthmani,ur.junagarhi')
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (!data || data.code !== 200) return null;
+      var arabicEd = data.data[0], urduEd = data.data[1];
+      if (!arabicEd || !urduEd) return null;
+      var verses = [];
+      for (var i = from - 1; i < Math.min(to, arabicEd.ayahs.length); i++) {
+        var a = arabicEd.ayahs[i], u = urduEd.ayahs[i];
+        if (!a) continue;
+        verses.push({ number: a.numberInSurah, arabic: a.text, urdu: u ? u.text : '' });
+      }
+      return { surahName: arabicEd.englishName, surahNameAr: arabicEd.name, verses: verses };
+    })
+    .catch(function() { return null; });
+}
+
+function buildQuranContext(quranData) {
+  if (!quranData || !quranData.verses.length) return '';
+  var lines = ['=== VERIFIED QURAN DATA ===', 'Surah: ' + quranData.surahName + ' (' + quranData.surahNameAr + ')', ''];
+  quranData.verses.forEach(function(v) {
+    lines.push('--- Ayah ' + v.number + ' ---');
+    lines.push('Arabic : ' + v.arabic);
+    lines.push('Urdu   : ' + v.urdu);
+    lines.push('');
+  });
+  lines.push('=== USE THE ABOVE TEXT EXACTLY ===');
+  return lines.join('\n');
+}
+
+function sendMessage() {
+  if (isSending) return;
+  var text = document.getElementById('chat-input').value.trim();
+  if (!text) return;
+  isSending = true;
+  document.getElementById('send-btn').disabled = true;
+  document.getElementById('chat-input').value = '';
+  document.getElementById('chat-input').style.height = 'auto';
+
+  var chatId = activeChatId || makeId();
+  activeChatId = chatId;
+  var title = text.length > 45 ? text.substring(0, 45) + '...' : text;
+
+  saveMessageToFirestore(chatId, 'user', text, 'general', false, [], title);
+  renderUserBubble(text);
+  if (currentUser) loadHistorySidebar();
+  showTyping();
+
+  var verseInfo    = detectSurahAndVerses(text);
+  var quranPromise = verseInfo ? fetchQuranVerses(verseInfo.surahNum, verseInfo.from, verseInfo.to) : Promise.resolve(null);
+  var sessionId    = currentUser ? currentUser.uid : 'guest_' + activeChatId;
+  var tokenPromise = currentUser ? auth.currentUser.getIdToken(true) : Promise.resolve(null);
+
+  Promise.all([tokenPromise, quranPromise])
+    .then(function(results) {
+      var idToken   = results[0];
+      var quranData = results[1];
+      var quranCtx  = quranData ? buildQuranContext(quranData) : '';
+      var headers   = { 'Content-Type': 'application/json' };
+      if (idToken) headers['Authorization'] = 'Bearer ' + idToken;
+      return fetch(FLASK_URL + '/ask', {
+        method: 'POST', headers: headers,
+        body: JSON.stringify({ query: text, session_id: sessionId, quran_context: quranCtx })
+      });
+    })
+    .then(function(r) { if (!r.ok) throw new Error('Server error: ' + r.status); return r.json(); })
+    .then(function(result) {
+      removeTyping();
+      var answer      = result.answer       || '';
+      var qt          = result.queryType    || 'general';
+      var cf          = result.contextFound || false;
+      var sunnahLinks = result.sunnahLinks  || [];
+      saveMessageToFirestore(chatId, 'assistant', answer, qt, cf, sunnahLinks, title);
+      renderAssistantBubble(answer, qt, cf, sunnahLinks);
+      scrollToBottom();
+    })
+    .catch(function(err) {
+      removeTyping();
+      renderAssistantBubble('Could not connect to the server. Please make sure the Flask backend is running on ' + FLASK_URL, 'general', false, []);
+      scrollToBottom();
+    })
+    .finally(function() {
+      isSending = false;
+      document.getElementById('send-btn').disabled = false;
+    });
+}
+
+function renderUserBubble(content) {
+  var container = document.getElementById('messages-container');
+  var div = document.createElement('div');
+  div.className = 'msg user';
+  div.innerHTML = '<div class="msg-bubble">' + escapeHtml(content) + '</div>';
+  container.appendChild(div);
+  scrollToBottom();
+}
+
+function renderAssistantBubble(answer, queryType, contextFound, sunnahLinks) {
+  var container = document.getElementById('messages-container');
+  var div = document.createElement('div');
+  div.className = 'msg assistant';
+  var badges = {
+    tafsir:  { label: '📖 Tafsir & Translation', color: '#1a6b3c' },
+    hadith:  { label: '📿 Hadith & Sunnah',      color: '#6b3a1a' },
+    general: { label: '☪️ Islamic Guidance',      color: '#1a3a6b' }
+  };
+  var badge    = badges[queryType] || badges.general;
+  var enriched = contextFound ? '<div class="msg-enriched">✅ Answer enriched with Quran/Hadith dataset</div>' : '';
+  var linksHtml = '';
+  if (sunnahLinks && sunnahLinks.length > 0) {
+    linksHtml = '<div class="sunnah-links"><p>🔗 Verified Hadith References:</p>';
+    sunnahLinks.forEach(function(link) {
+      linksHtml += '<a href="' + escapeHtml(link) + '" target="_blank" rel="noopener">' + escapeHtml(link) + '</a>';
+    });
+    linksHtml += '</div>';
+  }
+  div.innerHTML =
+    '<div class="msg-badge" style="background:' + badge.color + '">' + badge.label + '</div>' +
+    enriched +
+    '<div class="msg-bubble markdown-body">' + marked.parse(answer) + '</div>' +
+    linksHtml;
+  container.appendChild(div);
+  var bubble = div.querySelector('.msg-bubble.markdown-body');
+  if (bubble) applyUrduFix(bubble);
+}
+
+function showTyping() {
+  var container = document.getElementById('messages-container');
+  var div = document.createElement('div');
+  div.id = 'typing'; div.className = 'typing-indicator';
+  div.innerHTML = '<span>✨ Processing your query...</span><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+  container.appendChild(div);
+  scrollToBottom();
+}
+function removeTyping() {
+  var el = document.getElementById('typing');
+  if (el) el.remove();
+}
+
+// ── EVENT LISTENERS ──
+document.getElementById('tab-login-btn').addEventListener('click', function() { switchTab('login'); });
+document.getElementById('tab-reg-btn').addEventListener('click',   function() { switchTab('register'); });
+document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+document.getElementById('auth-modal').addEventListener('click', function(e) { if (e.target === this) closeModal(); });
+document.getElementById('login-btn').addEventListener('click', handleLogin);
+document.getElementById('register-btn').addEventListener('click', handleRegister);
+document.getElementById('logout-btn').addEventListener('click', handleLogout);
+document.getElementById('sidebar-login-btn').addEventListener('click', function() { openModal('login'); });
+document.getElementById('sidebar-register-btn').addEventListener('click', function() { openModal('register'); });
+document.getElementById('new-chat-btn').addEventListener('click', startNewChat);
+document.getElementById('mobile-menu-btn').addEventListener('click', toggleSidebar);
+document.getElementById('send-btn').addEventListener('click', sendMessage);
+document.getElementById('login-password').addEventListener('keydown', function(e) { if (e.key === 'Enter') handleLogin(); });
+document.getElementById('reg-confirm').addEventListener('keydown', function(e) { if (e.key === 'Enter') handleRegister(); });
+
+var chatInput = document.getElementById('chat-input');
+chatInput.addEventListener('input', function() {
+  chatInput.style.height = 'auto';
+  chatInput.style.height = Math.min(chatInput.scrollHeight, 120) + 'px';
+});
+chatInput.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+});
+</script>
+</body>
+</html>
